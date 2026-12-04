@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Adventura Studio</title>
+<script id="libdata">window.__LIB__=[];</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap">
+<style>
+:root{--bg:#f3efe6;--fg:#161616;--card:#fff;--line:#161616;--acc:#c8321e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a18;--fg:#eee9dd;--card:#262421;--line:#eee9dd;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1a18;--fg:#eee9dd;--card:#262421;--line:#eee9dd;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 "Comic Sans MS","Segoe UI",sans-serif}
+h1,h2{font-family:"Permanent Marker","Comic Sans MS",cursive;font-weight:400;margin:0}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:3px solid var(--line)}
+header h1{font-size:22px;margin-right:auto}
+button,select,input,textarea{font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:6px;padding:5px 9px}
+button{cursor:pointer}button:hover{background:var(--fg);color:var(--bg)}
+button.on{background:var(--fg);color:var(--bg)}button.red{border-color:var(--acc);color:var(--acc)}
+main{display:grid;grid-template-columns:210px minmax(0,1fr) 290px;gap:12px;padding:12px}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:10px}
+.panel h2{font-size:17px;margin-bottom:8px}
+.row{display:flex;gap:6px;align-items:center;margin:5px 0;flex-wrap:wrap}
+.li{padding:5px 8px;border:2px solid transparent;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;gap:6px}
+.li.sel{border-color:var(--line);background:var(--bg)}
+#stage{position:relative;width:100%;aspect-ratio:16/9;border:3px solid var(--line);background:#8a8a84 center/cover no-repeat;overflow:hidden;user-select:none;touch-action:none}
+#stage .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;font-family:"Permanent Marker",cursive;font-size:20px;padding:20px;pointer-events:none;text-shadow:0 2px 0 #0008}
+.hs{position:absolute;border:2px dashed var(--acc);background:#c8321e30;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;overflow:hidden;padding:1px 3px}
+.hs.sel{border-style:solid;background:#c8321e66}
+.hs.play{border:0;background:transparent;cursor:pointer}
+body.mob main{grid-template-columns:1fr}body.mob #stage{width:min(100%,380px);aspect-ratio:9/16;margin:0 auto}body.mob.play #stage{width:min(100%,calc((100vh - 140px)*9/16))}body.mob #inv,body.mob #hint{max-width:min(100%,380px);margin-left:auto;margin-right:auto}body.mob .it{font-size:32px;padding:6px 14px}body.mob #dlg{font-size:16px}#hsl.show .hs.play{border:2px dashed #fff;background:#ffffff35}
+#stage.lsel #hsl{pointer-events:none}#stage.lsel #lay{z-index:3}
+#lay{position:absolute;inset:0;pointer-events:none}#lay .ly{position:absolute;pointer-events:none}#lay .ly img{width:100%;display:block;user-select:none;-webkit-user-drag:none}#lay .ly.sel{pointer-events:auto;cursor:move;outline:2px dashed var(--acc)}#lay .hd{position:absolute;right:0;bottom:0;width:18px;height:18px;background:var(--acc);border:2px solid #fff;border-radius:50%;transform:translate(50%,50%);cursor:nwse-resize}
+#tip{position:fixed;pointer-events:none;background:#000d;color:#fff;padding:2px 8px;border-radius:4px;font-size:13px;display:none;z-index:9}
+#dlg{position:absolute;left:3%;right:3%;bottom:4%;background:#fffef6;color:#111;border:3px solid #111;border-radius:10px;padding:12px 16px;font-family:"Permanent Marker","Comic Sans MS",cursive;font-size:clamp(14px,2.4vw,22px);cursor:pointer;display:none;z-index:5}
+#dlgback{position:absolute;inset:0;z-index:4;display:none}
+#inv{display:flex;gap:8px;flex-wrap:wrap;min-height:52px;margin-top:8px;padding:8px;border:3px solid var(--line);background:var(--card)}
+.it{font-size:26px;padding:2px 10px;border:2px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
+.it.sel{background:var(--acc);border-color:var(--acc)}.it img{height:44px!important;max-width:80px!important}
+small,.muted{opacity:.7}label{display:block;margin-top:6px;font-size:12px}
+.panel input[type=text],.panel select,.panel textarea{width:100%}
+.act{border:2px solid var(--line);border-radius:6px;padding:6px;margin:6px 0;background:var(--bg)}
+#modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:20;padding:20px}
+#modal .box{background:var(--card);border:3px solid var(--line);border-radius:10px;padding:14px;width:min(640px,100%)}
+#modal textarea{width:100%;height:240px;font:12px monospace}
+</style></head><body>
+<header>
+<h1>🎬 Adventura Studio</h1>
+<button id="bE" class="on" onclick="setMode('edit')">✏️ Editor</button>
+<button id="bP" onclick="setMode('play')">▶ Hrát</button>
+<span class="muted">Hra pro:</span><button id="bPC" onclick="setPlat('pc')">🖥 PC</button><button id="bMob" onclick="setPlat('mob')">📱 Mobil</button><button id="bCu" onclick="setPlat('custom')">📐 Vlastní</button><span id="cuBox" style="display:none;gap:4px;align-items:center"><input type="number" id="cw" min="100" max="4000" style="width:84px" onchange="setSize()"> × <input type="number" id="ch" min="100" max="4000" style="width:84px" onchange="setSize()"> px</span>
+<button onclick="openJSON()">💾 Projekt (JSON)</button>
+<button onclick="exportGame()">📦 Exportovat hru</button>
+</header>
+<main>
+<div id="left" class="panel">
+<h2>Scény</h2><div id="scenes"></div>
+<div class="row"><button onclick="addScene()">+ Nová scéna</button></div>
+<h2 style="margin-top:14px">Předměty</h2><div id="items"></div>
+<div class="row"><button onclick="addItem()">+ Předmět</button></div>
+<p class="muted"><small>Předmět = obrázek nebo emoji a název.</small></p>
+<h2 style="margin-top:14px">📁 Knihovna</h2><div id="lib"></div>
+</div>
+<div>
+<div id="stage"><div class="ph" id="ph"></div><div id="lay"></div><div id="hsl"></div><div id="dlgback"></div><div id="dlg"></div></div>
+<div id="inv" style="display:none"></div>
+<p id="hint" class="muted"><small>Tažením myší po obrázku nakreslíš klikací oblast (okno, dveře, předmět...).</small></p>
+</div>
+<div id="right" class="panel"></div>
+</main>
+<div id="tip"></div>
+<div id="modal"><div class="box"><h2>Projekt (JSON)</h2>
+<p class="muted"><small>Zkopíruj si text pro zálohu, nebo sem vlož starší projekt a dej Načíst.</small></p>
+<textarea id="ta"></textarea><div class="row"><button onclick="loadJSON()">Načíst</button><button onclick="modal.style.display='none'">Zavřít</button></div></div></div>
+<script id="app">
+const TPL=document.body.innerHTML.split('<script id="app"')[0];
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8);
+let P,cur,selSpot=null,mode='edit',pl={};
+const demo=()=>({scenes:[{id:'s1',name:'Řeznictví',bg:'',spots:[{id:'h1',name:'Pult',x:30,y:50,w:40,h:30,req:'',fail:'',once:false,acts:[{t:'say',v:'Samé maso. Jako vždycky.'}]}]}],items:[{id:'i1',name:'Klíč',e:'🔑'}]});
+try{P=JSON.parse(localStorage.getItem('adv-proj'))}catch(e){}
+if(window.__GAME__)P=window.__GAME__;
+if(!P||!P.scenes||!P.scenes.length)P=demo();
+cur=P.scenes[0].id;
+const save=()=>{try{localStorage.setItem('adv-proj',JSON.stringify(P))}catch(e){if(!window._w){window._w=1;alert('Projekt je příliš velký pro automatické uložení v prohlížeči. Zazálohuj ho přes 💾 Projekt (JSON).')}}};
+const S=id=>P.scenes.find(s=>s.id==id),curS=()=>S(cur),I=id=>P.items.find(i=>i.id==id);
+const spot=()=>curS().spots.find(h=>h.id==selSpot);
+
+function R(){renderLeft();renderStage();renderProps()}
+function renderLeft(){
+ renderLib();
+ $('scenes').innerHTML=P.scenes.map(s=>`<div class="li ${s.id==cur?'sel':''}" onclick="cur='${s.id}';selSpot=null;R()"><span>${esc(s.name)}</span><small>${s.spots.length}▢</small></div>`).join('');
+ $('items').innerHTML=P.items.map(i=>`<div class="li ${selItem==i.id?'sel':''}" onclick="selItem='${i.id}';selSpot=null;R()"><span>${ico(i)} ${esc(i.name)}</span></div>`).join('')||'<small class="muted">žádné</small>';
+}
+let selItem=null,selLayer=null,ldrag=null,_st;
+function renderStage(){
+ const s=mode=='edit'?curS():S(pl.scene),st=$('stage');
+ st.style.backgroundImage=s.bg?`url(${s.bg})`:'';
+ st.style.backgroundSize=s.fit=='contain'?'contain':s.fit=='stretch'?'100% 100%':'cover';
+ st.style.backgroundColor=s.bgc||(s.fit=='contain'?'#000':'');
+ $('lay').innerHTML=(s.layers||[]).map(l=>`<div class="ly ${mode=='edit'&&l.id==selLayer?'sel':''}" style="left:${l.x}%;top:${l.y}%;width:${l.w}%"><img src="${l.img}" alt="">${mode=='edit'&&l.id==selLayer?'<div class="hd"></div>':''}</div>`).join('');
+ st.classList.toggle('lsel',mode=='edit'&&!!layer());
+ $('ph').textContent=s.bg?'':(mode=='edit'?'Nahraj pozadí vpravo ➜':'(scéna bez pozadí)');
+ $('hsl').innerHTML=s.spots.filter(h=>mode=='edit'||!pl.hid[h.id]).map(h=>`<div class="hs ${mode=='play'?'play':''} ${h.id==selSpot&&mode=='edit'?'sel':''}" data-id="${h.id}" style="left:${h.x}%;top:${h.y}%;width:${h.w}%;height:${h.h}%">${mode=='edit'?esc(h.name):''}</div>`).join('');
+ if(mode=='play'){renderInv();setMusic(s)}
+}
+function renderInv(){
+ $('inv').innerHTML=pl.inv.map(id=>{const i=I(id);return `<div class="it ${pl.sel==id?'sel':''}" title="${esc(i.name)}" onclick="pl.sel=pl.sel=='${id}'?null:'${id}';renderInv()">${ico(i)}</div>`}).join('')||'<small class="muted">Inventář je prázdný</small>';
+ if(P.platform=='mob')$('inv').insertAdjacentHTML('beforeend','<button style="margin-left:auto" title="Ukázat klikací místa" onclick="$(\'hsl\').classList.toggle(\'show\')">💡</button>');
+}
+function renderProps(){
+ const r=$('right');
+ if(mode=='play'){r.innerHTML='<h2>Hraješ</h2><p>Klikej na věci v obraze. Předmět z inventáře vybereš kliknutím a pak ho „použiješ“ klikem na místo v obraze.</p>';return}
+ if(selItem){const i=I(selItem);r.innerHTML=`<h2>Předmět</h2><label>Obrázek předmětu (png, jpg...)</label><input type="file" accept="image/*" onchange="loadItemImg(this)">${i.img?`<div class="row">${ico(i)}<button onclick="I('${i.id}').img='';save();R()">Odebrat obrázek</button></div>`:''}<label>Nebo emoji</label><input type="text" value="${esc(i.e)}" oninput="I('${i.id}').e=this.value;save();renderLeft()"><label>Název</label><input type="text" value="${esc(i.name)}" oninput="I('${i.id}').name=this.value;save();renderLeft()"><div class="row"><button onclick="selItem=null;R()">Hotovo</button><button class="red" onclick="P.items=P.items.filter(x=>x.id!='${i.id}');selItem=null;save();R()">Smazat</button></div>`;return}
+ const s=curS(),lay=layer();let h=`<h2>Scéna</h2><label>Název</label><input type="text" value="${esc(s.name)}" oninput="curS().name=this.value;save();renderLeft()">
+ <label>Pozadí (obrázek)</label><input type="file" accept="image/*" onchange="loadBg(this)">
+ <div class="row"><button onclick="curS().bg='';save();R()">Odebrat pozadí</button><button class="red" onclick="delScene()">Smazat scénu</button></div>
+ <label>Velikost pozadí</label><select onchange="curS().fit=this.value;save();R()"><option value="cover" ${(s.fit||'cover')=='cover'?'selected':''}>Vyplnit (okraje se oříznou)</option><option value="contain" ${s.fit=='contain'?'selected':''}>Celá fotka (vejde se, zbydou pruhy)</option><option value="stretch" ${s.fit=='stretch'?'selected':''}>Roztáhnout (zdeformuje se)</option></select><label>Barva pruhů kolem fotky</label><input type="color" value="${s.bgc||'#000000'}" oninput="curS().bgc=this.value;save();renderStage()">
+ <label>🎵 Hudba na pozadí (mp3/ogg)</label><input type="file" accept="audio/*" onchange="loadMusic(this)">${s.music?`<div class="row"><small>${esc(s.mname||'hudba')}</small><button onclick="prevMusic()">▶/⏸ Náhled</button><button onclick="curS().music='';stopMusic();save();R()">Odebrat</button></div><label>Hlasitost</label><input type="range" min="0" max="1" step=".05" value="${s.vol??.5}" oninput="curS().vol=+this.value;if(aud)aud.volume=+this.value;save()">`:''}<hr><h2>🖼 Vrstvy</h2><small class="muted">Fotky a PNG s průhledností přes pozadí. Vyber vrstvu v seznamu, na obrazu ji přesuň tažením a velikost měň kolečkem v rohu.</small><label>Přidat obrázek (můžeš víc najednou)</label><input type="file" accept="image/*" multiple onchange="addLayers(this)">${(s.layers||[]).slice().reverse().map(l=>`<div class="li ${l.id==selLayer?'sel':''}" onclick="selLayer='${l.id}';selSpot=null;selItem=null;R()"><span>${esc(l.name)}</span></div>`).join('')}${lay?`<label>Velikost (šířka vrstvy)</label><input type="range" min="2" max="150" step="1" value="${lay.w}" oninput="layer().w=+this.value;posLayer();saveSoon()"><div class="row"><button onclick="moveLayer(1)">↑ Výš</button><button onclick="moveLayer(-1)">↓ Níž</button><button onclick="layer().x=0;layer().y=0;posLayer();save()">Na roh</button></div><div class="row"><button onclick="selLayer=null;R()">Hotovo</button><button class="red" onclick="delLayer()">Smazat vrstvu</button></div>`:''}<hr>`;
+ const sp=spot();
+ if(!sp)h+='<p class="muted">Nakresli na obrázek obdélník, nebo klikni na existující oblast.</p>';
+ else{
+  const itOpts=(v,none)=>`<option value="">${none}</option>`+P.items.map(i=>`<option value="${i.id}" ${v==i.id?'selected':''}>${esc((i.img?'🖼️':i.e)+' '+i.name)}</option>`).join('');
+  h+=`<h2>Klikací oblast</h2><label>Název (ukáže se při najetí)</label><input type="text" value="${esc(sp.name)}" oninput="spot().name=this.value;save();renderStage()">
+  <label>Vyžaduje předmět z inventáře</label><select onchange="spot().req=this.value;save();renderProps()">${itOpts(sp.req,'— nic —')}</select>
+  ${sp.req?`<label>Hláška když hráč nemá správný předmět</label><input type="text" value="${esc(sp.fail)}" oninput="spot().fail=this.value;save()">`:''}
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${sp.once?'checked':''} onchange="spot().once=this.checked;save()"> Po použití zmizí</label>
+  <label>Co se stane po kliknutí (popořadě)</label>`;
+  sp.acts.forEach((a,i)=>{
+   let v;
+   if(a.t=='say')v=`<textarea rows="2" oninput="spot().acts[${i}].v=this.value;save()">${esc(a.v)}</textarea>`;
+   else if(a.t=='go')v=`<select onchange="spot().acts[${i}].v=this.value;save()"><option value="">— vyber scénu —</option>${P.scenes.map(x=>`<option value="${x.id}" ${a.v==x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
+   else v=`<select onchange="spot().acts[${i}].v=this.value;save()">${itOpts(a.v,'— vyber předmět —')}</select>`;
+   h+=`<div class="act"><div class="row"><select onchange="spot().acts[${i}]={t:this.value,v:''};save();renderProps()"><option value="say" ${a.t=='say'?'selected':''}>💬 Řekni text</option><option value="go" ${a.t=='go'?'selected':''}>🚪 Jdi do scény</option><option value="give" ${a.t=='give'?'selected':''}>🎒 Dej předmět</option><option value="take" ${a.t=='take'?'selected':''}>🗑 Odeber předmět</option></select><button onclick="spot().acts.splice(${i},1);save();renderProps()">✕</button></div>${v}</div>`;
+  });
+  h+=`<div class="row"><button onclick="spot().acts.push({t:'say',v:''});save();renderProps()">+ Akce</button><button class="red" onclick="curS().spots=curS().spots.filter(x=>x.id!=selSpot);selSpot=null;save();R()">Smazat oblast</button></div>`;
+ }
+ r.innerHTML=h;
+}
+const ico=i=>i.img?`<img src="${i.img}" alt="" style="height:1.3em;width:auto;max-width:2.2em;object-fit:contain;vertical-align:middle">`:esc(i.e);
+function loadItemImg(inp){const f=inp.files[0];if(!f)return;const img=new Image(),fr=new FileReader();fr.onload=()=>{img.onload=()=>{const k=Math.min(1,256/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const i=I(selItem);i.img=c.toDataURL('image/png');save();R()};img.src=fr.result};fr.readAsDataURL(f)}
+const layer=()=>(curS().layers||[]).find(l=>l.id==selLayer);
+const saveSoon=()=>{clearTimeout(_st);_st=setTimeout(save,400)};
+function posLayer(){const l=layer(),d=$('lay').querySelector('.ly.sel');if(l&&d){d.style.left=l.x+'%';d.style.top=l.y+'%';d.style.width=l.w+'%'}}
+function moveLayer(d){const a=curS().layers,i=a.findIndex(l=>l.id==selLayer),j=i+d;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();R()}
+function delLayer(){const s=curS();s.layers=s.layers.filter(l=>l.id!=selLayer);selLayer=null;save();R()}
+function addLayers(inp){[...inp.files].forEach(f=>{const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const s=curS();(s.layers=s.layers||[]).push({id:uid(),name:f.name.replace(/\.[^.]+$/,''),img:c.toDataURL(/jpe?g/i.test(f.type)?'image/jpeg':'image/png',.9),x:25,y:25,w:30});selLayer=s.layers[s.layers.length-1].id;selSpot=null;selItem=null;save();R()};img.src=fr.result};fr.readAsDataURL(f)})}
+function addScene(){const s={id:uid(),name:'Scéna '+(P.scenes.length+1),bg:'',spots:[]};P.scenes.push(s);cur=s.id;selSpot=null;selItem=null;save();R()}
+function delScene(){if(P.scenes.length<2)return;P.scenes=P.scenes.filter(s=>s.id!=cur);cur=P.scenes[0].id;selSpot=null;save();R()}
+function addItem(){const i={id:uid(),name:'Předmět',e:'📦'};P.items.push(i);selItem=i.id;selSpot=null;save();R()}
+function loadBg(inp){
+ const f=inp.files[0];if(!f)return;const img=new Image(),fr=new FileReader();
+ fr.onload=()=>{img.onload=()=>{const k=Math.min(1,(P.platform=='custom'?Math.min(2000,Math.max(P.cw||1280,P.ch||720)):1280)/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);curS().bg=c.toDataURL('image/jpeg',.82);save();R()};img.src=fr.result};
+ fr.readAsDataURL(f);
+}
+/* kreslení oblastí */
+let drag=null;
+const st=$('stage');
+const pct=e=>{const b=st.getBoundingClientRect();return{x:Math.max(0,Math.min(100,(e.clientX-b.left)/b.width*100)),y:Math.max(0,Math.min(100,(e.clientY-b.top)/b.height*100))}};
+st.addEventListener('pointerdown',e=>{
+ if(mode!='edit')return;
+ const hs=e.target.closest('.hs');
+ const hd=e.target.closest('.hd'),ly=e.target.closest('.ly');if(selLayer&&!hs&&(hd||ly)&&layer()){const l=layer();ldrag={mode:hd?'rs':'mv',p:pct(e),x:l.x,y:l.y,w:l.w};e.preventDefault();return}
+ if(hs){selSpot=hs.dataset.id;selItem=null;selLayer=null;R();return}
+ drag={a:pct(e)};selSpot=null;selItem=null;selLayer=null;
+});
+st.addEventListener('pointermove',e=>{
+ if(mode=='play'){if(P.platform=='mob')return;const hs=e.target.closest('.hs'),t=$('tip');
+  if(hs&&!$('dlg').style.display.includes('block')){const sp=S(pl.scene).spots.find(x=>x.id==hs.dataset.id);t.textContent=(pl.sel?'Použít '+I(pl.sel).name+' na: ':'')+sp.name;t.style.display='block';t.style.left=e.clientX+14+'px';t.style.top=e.clientY+14+'px'}else t.style.display='none';return}
+ if(ldrag){const p=pct(e),l=layer();if(l){if(ldrag.mode=='mv'){l.x=ldrag.x+p.x-ldrag.p.x;l.y=ldrag.y+p.y-ldrag.p.y}else l.w=Math.max(2,ldrag.w+p.x-ldrag.p.x);posLayer()}return}
+ if(!drag)return;drag.b=pct(e);
+ let g=$('ghost');if(!g){g=document.createElement('div');g.id='ghost';g.className='hs sel';st.appendChild(g)}
+ g.style.left=Math.min(drag.a.x,drag.b.x)+'%';g.style.top=Math.min(drag.a.y,drag.b.y)+'%';g.style.width=Math.abs(drag.a.x-drag.b.x)+'%';g.style.height=Math.abs(drag.a.y-drag.b.y)+'%';
+});
+window.addEventListener('pointerup',()=>{
+ if(ldrag){ldrag=null;save();return}
+ if(!drag)return;const g=$('ghost');if(g)g.remove();
+ if(drag.b&&Math.abs(drag.a.x-drag.b.x)>2&&Math.abs(drag.a.y-drag.b.y)>2){
+  const h={id:uid(),name:'Oblast '+(curS().spots.length+1),x:Math.min(drag.a.x,drag.b.x),y:Math.min(drag.a.y,drag.b.y),w:Math.abs(drag.a.x-drag.b.x),h:Math.abs(drag.a.y-drag.b.y),req:'',fail:'',once:false,acts:[{t:'say',v:''}]};
+  curS().spots.push(h);selSpot=h.id;save();
+ }
+ drag=null;R();
+});
+st.addEventListener('pointerleave',()=>$('tip').style.display='none');
+/* hraní */
+let aud=null,audSrc='';
+function stopMusic(){if(aud){aud.pause();aud=null;audSrc=''}}
+function setMusic(s){
+ if(!s.music){stopMusic();return}
+ if(aud&&audSrc===s.music){aud.volume=s.vol??.5;return}
+ stopMusic();aud=new Audio(s.music);aud.loop=true;aud.volume=s.vol??.5;audSrc=s.music;aud.play().catch(()=>{});
+}
+function prevMusic(){const s=curS();if(aud&&audSrc===s.music&&!aud.paused){stopMusic();return}setMusic(s)}
+function loadMusic(inp){const f=inp.files[0];if(!f)return;if(f.size>2.5e6&&!confirm('Soubor má '+(f.size/1e6).toFixed(1)+' MB a nemusí se vejít do ukládání v prohlížeči. Pokračovat?'))return;const fr=new FileReader();fr.onload=()=>{curS().music=fr.result;curS().mname=f.name;save();R()};fr.readAsDataURL(f)}
+let queue=[],busy=false;
+function applyPlat(){
+ const m=P.platform=='mob';document.body.classList.toggle('mob',m);document.body.classList.toggle('play',mode=='play');
+ const p=P.platform=='custom'?'custom':m?'mob':'pc',stg=$('stage'),cw=P.cw||1280,ch=P.ch||720;
+ $('bPC').classList.toggle('on',p=='pc');$('bMob').classList.toggle('on',p=='mob');$('bCu').classList.toggle('on',p=='custom');
+ $('cuBox').style.display=p=='custom'?'inline-flex':'none';$('cw').value=cw;$('ch').value=ch;
+ stg.style.aspectRatio=p=='custom'?cw+'/'+ch:'';stg.style.width=p=='custom'?'min(100%,calc(78vh*'+(cw/ch)+'))':'';
+ $('hint').innerHTML='<small>'+(p=='custom'?'📐 Vlastní plátno '+cw+'×'+ch+' px. Ovládání myší i dotykem. Tažením po obrázku nakreslíš klikací oblast.':m?'📱 Mobilní hra: obraz na výšku, ovládání dotykem. Oblasti dělej dost velké pro prst. Pozadí dej na výšku (9:16).':'🖥 PC hra: obraz na šířku (16:9), ovládání myší. Tažením po obrázku nakreslíš klikací oblast.')+'</small>';
+}
+function setPlat(p){P.platform=p;save();applyPlat();R()}
+function setSize(){P.cw=Math.max(100,Math.min(4000,Math.round(+$('cw').value)||1280));P.ch=Math.max(100,Math.min(4000,Math.round(+$('ch').value)||720));save();applyPlat();R()}
+function setMode(m){
+ mode=m;$('bE').classList.toggle('on',m=='edit');$('bP').classList.toggle('on',m=='play');
+ $('inv').style.display=m=='play'?'flex':'none';$('left').style.display=m=='play'?'none':'';
+ $('hint').style.display=m=='play'?'none':'';applyPlat();$('dlg').style.display=$('dlgback').style.display='none';$('tip').style.display='none';
+ if(m=='play'){pl={inv:[],hid:{},sel:null,scene:P.scenes[0].id};queue=[];busy=false}else stopMusic();
+ R();
+}
+function say(t,after){const d=$('dlg');d.textContent=t||'…';d.style.display='block';$('dlgback').style.display='block';busy=true;d.onclick=()=>{d.style.display=$('dlgback').style.display='none';busy=false;after?after():next()}}
+function next(){
+ if(!queue.length)return;const a=queue.shift();
+ if(a.t=='say')return say(a.v);
+ if(a.t=='go'&&S(a.v)){pl.scene=a.v;renderStage()}
+ if(a.t=='give'&&a.v&&!pl.inv.includes(a.v))pl.inv.push(a.v);
+ if(a.t=='take')pl.inv=pl.inv.filter(x=>x!=a.v);
+ renderInv();next();
+}
+$('hsl').addEventListener('click',e=>{
+ if(mode!='play'||busy)return;const hs=e.target.closest('.hs');if(!hs)return;
+ const sp=S(pl.scene).spots.find(x=>x.id==hs.dataset.id);
+ if(sp.req){
+  if(pl.sel!=sp.req)return say(sp.fail||'Tohle takhle nepůjde.');
+  pl.inv=pl.inv.filter(x=>x!=sp.req);pl.sel=null;
+ }else if(pl.sel){return say('Tohle s tím asi nepůjde.')}
+ if(sp.once)pl.hid[sp.id]=1;
+ queue=sp.acts.slice();if(!queue.length)queue=[{t:'say',v:'Nic zajímavého.'}];
+ renderStage();next();
+});
+function gameHTML(){
+ const css=document.querySelector('style').textContent,js=document.getElementById('app').textContent,data=JSON.stringify(P).replace(/</g,'\\u003c');
+ const extra='main{display:block!important;max-width:1280px;margin:0 auto}header,#left,#right,#hint,#modal{display:none!important}';
+ return '<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>'+esc(P.title||'Moje hra')+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap"><style>'+css+extra+'</style></head><body>'+TPL+'<script>window.__GAME__='+data+'<\/script><script>'+js+'<\/script></body></html>';
+}
+async function exportGame(){
+ let d=null;try{d=window.claude&&await claude.use('downloads')}catch(e){}
+ if(!d){alert('Stahování tu není dostupné. Otevři editor přímo na claude.ai v prohlížeči.');return}
+ try{await d.save({filename:'moje-hra.html',data:gameHTML()})}catch(e){if(e&&e.code!='declined')alert('Export se nepovedl ('+(e.code||'chyba')+').')}
+}
+function openJSON(){$('ta').value=JSON.stringify(P);$('modal').style.display='grid'}
+function loadJSON(){try{const p=JSON.parse($('ta').value);if(!p.scenes||!p.scenes.length)throw 0;P=p;cur=P.scenes[0].id;selSpot=selItem=null;save();$('modal').style.display='none';setMode('edit')}catch(e){alert('Tohle není platný projekt.')}}
+/* robustní nahrávání obrázků */
+function toast(t,bad){let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 14px;border-radius:8px;border:2px solid #111;z-index:30;max-width:90vw';document.body.appendChild(d)}d.textContent=t;d.style.background=bad?'#c8321e':'#fffef6';d.style.color=bad?'#fff':'#111';d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',bad?7000:1800)}
+function readImg(f,max,type){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),img=new Image();img.onload=()=>{try{const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL(type||'image/jpeg',.85))}catch(e){no(e)}};img.onerror=()=>{URL.revokeObjectURL(u);no(new Error('format'))};img.src=u})}
+const imgErr=e=>toast(e&&e.message=='format'?'Tenhle obrázek nejde načíst (možná HEIC nebo poškozený soubor). Zkus PNG nebo JPG.':'Obrázek se nepodařilo zpracovat: '+(e&&e.message||e),1);
+const pngOrJpg=f=>/jpe?g/i.test(f.type)?'image/jpeg':'image/png';
+async function addLayerFiles(files){
+ const s=curS();let n=0;
+ for(const f of files){if(f.type&&!/^image\//.test(f.type))continue;try{const d=await readImg(f,1024,pngOrJpg(f));(s.layers=s.layers||[]).push({id:uid(),name:(f.name||'vrstva').replace(/\.[^.]+$/,''),img:d,x:25,y:25,w:30});selLayer=s.layers[s.layers.length-1].id;selSpot=null;selItem=null;n++}catch(e){imgErr(e)}}
+ if(n){save();R();toast('Přidáno vrstev: '+n)}
+}
+function addLayers(inp){const fs=[...inp.files];inp.value='';addLayerFiles(fs)}
+async function loadBg(inp){const f=inp.files[0];inp.value='';if(!f)return;try{curS().bg=await readImg(f,P.platform=='custom'?Math.min(2000,Math.max(P.cw||1280,P.ch||720)):1280,'image/jpeg');save();R();toast('Pozadí nahráno')}catch(e){imgErr(e)}}
+async function loadItemImg(inp){const f=inp.files[0];inp.value='';if(!f||!selItem)return;try{I(selItem).img=await readImg(f,256,'image/png');save();R();toast('Obrázek předmětu nahrán')}catch(e){imgErr(e)}}
+st.addEventListener('dragover',e=>{if(mode=='edit')e.preventDefault()});
+st.addEventListener('drop',e=>{if(mode!='edit')return;e.preventDefault();addLayerFiles([...e.dataTransfer.files])});
+window.addEventListener('paste',e=>{if(mode!='edit')return;const fs=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length)addLayerFiles(fs)});
+let libSel=null;
+function renderLib(){
+ const L=window.__LIB__||[];
+ $('lib').innerHTML=L.length?L.map((a,i)=>`<img src="${a.src}" title="${esc(a.name)}" onclick="libSel=${i};renderLeft()" style="height:48px;max-width:96px;object-fit:contain;margin:2px;border:2px solid ${libSel==i?'var(--acc)':'transparent'};background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/12px 12px;cursor:pointer">`).join('')+(libSel!=null?`<div class="row"><button onclick="libUse('bg')">Pozadí</button><button onclick="libUse('layer')">Vrstva</button><button onclick="libUse('item')">Předmět</button></div>`:'<small class="muted">Klepni na obrázek a vyber, kam ho dát.</small>'):'<small class="muted">Prázdná. Pošli obrázky Claudovi do chatu a on je sem vloží.</small>';
+}
+function libUse(k){
+ const a=(window.__LIB__||[])[libSel];if(!a)return;const s=curS();
+ if(k=='bg'){s.bg=a.src}
+ else if(k=='layer'){(s.layers=s.layers||[]).push({id:uid(),name:a.name,img:a.src,x:25,y:25,w:30});selLayer=s.layers[s.layers.length-1].id;selSpot=null;selItem=null}
+ else{if(!selItem){toast('Nejdřív vyber předmět v seznamu.',1);return}I(selItem).img=a.src}
+ save();R();toast('Hotovo');
+}
+applyPlat();R();
+if(window.__GAME__)setMode('play');
+</script></body></html>
